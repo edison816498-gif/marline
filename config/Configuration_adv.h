@@ -2359,7 +2359,8 @@
     #endif
 
     // Cyrillic character set, costs about 27KiB of flash
-    //#define TOUCH_UI_UTF8_CYRILLIC_CHARSET  #endif
+    //#define TOUCH_UI_UTF8_CYRILLIC_CHARSET
+  #endif
   #endif
 
   // Use a smaller font when labels don't fit buttons
@@ -3994,7 +3995,8 @@
     //#define I2C_AMMETER
     #if ENABLED(I2C_AMMETER)
       #define I2C_AMMETER_IMAX            0.1    // (Amps) Calibration value for the expected current range
-      #define I2C_AMMETER_SHUNT_RESISTOR  0.1    // (Ohms) Calibration shunt resistor value    #endif
+      #define I2C_AMMETER_SHUNT_RESISTOR  0.1    // (Ohms) Calibration shunt resistor value
+    #endif
 
     //
     // Laser Coolant Flow Meter
