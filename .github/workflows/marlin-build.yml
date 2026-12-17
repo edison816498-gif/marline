@@ -1,4 +1,5 @@
 name: Marlin 2.1.3 - Sapphire Plus V3 build
+# Rebuild trigger: endstop hit-state migration
 # Rebuild trigger: step-state migration
 # Triggered rebuild after Marlin 2.1.3 config compatibility update
 
