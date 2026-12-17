@@ -667,9 +667,9 @@
     #define DEFAULT_Ki_LIST {   1.08,   1.08 }
     #define DEFAULT_Kd_LIST { 114.00, 114.00 }
   #else
-    #define DEFAULT_Kp  9.80
-    #define DEFAULT_Ki  0.44
-    #define DEFAULT_Kd  54.42
+    #define DEFAULT_KP  9.80
+    #define DEFAULT_KI  0.44
+    #define DEFAULT_KD  54.42
   #endif
 #endif
 
