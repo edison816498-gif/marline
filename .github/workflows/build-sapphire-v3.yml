@@ -1,0 +1,70 @@
+name: Build Sapphire Plus V3 Marlin 2.1.3
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "config/SapphirePlusV3/**"
+      - ".github/workflows/build-sapphire-v3.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout firmware configuration
+        uses: actions/checkout@v4
+
+      - name: Checkout Marlin 2.1.3 with full history
+        uses: actions/checkout@v4
+        with:
+          repository: MarlinFirmware/Marlin
+          ref: 2.1.3
+          path: Marlin
+          fetch-depth: 0
+
+      - name: Check input configuration files
+        shell: bash
+        run: |
+          test -s config/SapphirePlusV3/Configuration.h
+          test -s config/SapphirePlusV3/Configuration_adv.h
+
+      - name: Migrate customized configuration to 2.1.3
+        shell: bash
+        run: |
+          python3 Marlin/buildroot/share/scripts/config-migrate.py \
+            config/SapphirePlusV3 \
+            --from 2.1.2 \
+            --to 2.1.3 \
+            --out Marlin/Marlin
+
+      - name: Install PlatformIO
+        run: |
+          python3 -m pip install --upgrade platformio
+
+      - name: Build MKS Robin Nano V1.2
+        working-directory: Marlin
+        run: pio run -e mks_robin_nano_v1v2
+
+      - name: Collect firmware and migration report
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p output
+          find Marlin/Marlin -maxdepth 1 -type f \( -name 'Robin_nano35.bin' -o -name '*.bin' \) -exec cp -v {} output/ \; || true
+          cp Marlin/Marlin/Configuration.h output/Configuration.h 2>/dev/null || true
+          cp Marlin/Marlin/Configuration_adv.h output/Configuration_adv.h 2>/dev/null || true
+          if [ -d Marlin/.pio/build/mks_robin_nano_v1v2 ]; then
+            find Marlin/.pio/build/mks_robin_nano_v1v2 -type f -name '*.bin' -exec cp -v {} output/ \;
+          fi
+
+      - name: Upload build output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SapphirePlusV3-Marlin-2.1.3
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
