@@ -1,0 +1,55 @@
+name: Marlin 2.1.3 - Sapphire Plus V3 build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "config/**"
+      - ".github/workflows/marlin-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout configuration repository
+        uses: actions/checkout@v4
+        with:
+          path: overlay
+
+      - name: Checkout official Marlin 2.1.3
+        uses: actions/checkout@v4
+        with:
+          repository: MarlinFirmware/Marlin
+          ref: 2.1.3
+          path: Marlin
+
+      - name: Install PlatformIO
+        uses: platformio/setup-platformio@v1
+
+      - name: Apply printer configuration
+        shell: bash
+        run: |
+          cp overlay/config/Configuration.h Marlin/Marlin/Configuration.h
+          cp overlay/config/Configuration_adv.h Marlin/Marlin/Configuration_adv.h
+          if [ -f overlay/config/Robin_nano35.bin ]; then
+            cp overlay/config/Robin_nano35.bin Marlin/Robin_nano35.bin
+          else
+            echo "::error::Missing config/Robin_nano35.bin (MKS encryption blob)."
+            exit 1
+          fi
+
+      - name: Build firmware
+        working-directory: Marlin
+        run: pio run -e mks_robin_nano_v1v2
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SapphirePlusV3-Marlin-2.1.3
+          path: Marlin/.pio/build/mks_robin_nano_v1v2/Robin_nano35.bin
+          if-no-files-found: error
+          retention-days: 14
