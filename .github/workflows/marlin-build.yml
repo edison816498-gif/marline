@@ -35,12 +35,6 @@ jobs:
         run: |
           cp overlay/config/Configuration.h Marlin/Marlin/Configuration.h
           cp overlay/config/Configuration_adv.h Marlin/Marlin/Configuration_adv.h
-          if [ -f overlay/config/Robin_nano35.bin ]; then
-            cp overlay/config/Robin_nano35.bin Marlin/Robin_nano35.bin
-          else
-            echo "::error::Missing config/Robin_nano35.bin (MKS encryption blob)."
-            exit 1
-          fi
 
       - name: Build firmware
         working-directory: Marlin
